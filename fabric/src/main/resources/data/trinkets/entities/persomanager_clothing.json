@@ -1,4 +1,4 @@
 {
-  "entities": ["player", "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager", "cinematv:club_npc"],
+  "entities": ["player", "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager", "multimedia:club_npc"],
   "slots": ["head/clothing", "chest/clothing", "legs/clothing", "feet/clothing"]
 }
