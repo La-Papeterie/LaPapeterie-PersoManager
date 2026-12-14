@@ -39,6 +39,8 @@ public final class CharacterStore {
         root.put("PlayerPersisted", persisted);
     }
 
+    /** Apparence reçue du serveur pour ce joueur, même s'il n'est plus à portée (client). */
+    public static CharacterData getClient(UUID id) { return CLIENT.get(id); }
     public static void putClient(UUID id, CharacterData d) { CLIENT.put(id, d); }
     public static void clearClient() { CLIENT.clear(); preview = null; previewOwner = null; }
 }

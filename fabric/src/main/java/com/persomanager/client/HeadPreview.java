@@ -23,12 +23,15 @@ final class HeadPreview {
 
     /** focus : 0 tête entière, 1 yeux, 2 bouche. */
     static void render(GuiGraphics g, float cx, float cy, float size, CharacterData d, long slot, float yaw, int focus) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!(mc.getEntityRenderDispatcher().playerRenderers.get("default") instanceof PlayerRenderer r)) return;
-        int style = d.hairStyle;
         // une texture générée par vignette (UUID fixe), régénérée seulement si l'apparence change
         ResourceLocation tex = SkinTinter.get(new UUID(0x5045_5253_4F00L, slot), DefaultPlayerSkin.getDefaultSkin(), d, d.female());
-        if (tex == null) return;
+        if (tex != null) draw(g, cx, cy, size, d, tex, yaw, focus);
+    }
+
+    static boolean draw(GuiGraphics g, float cx, float cy, float size, CharacterData d, ResourceLocation tex, float yaw, int focus) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.getEntityRenderDispatcher().playerRenderers.get("default") instanceof PlayerRenderer r)) return false;
+        int style = d.hairStyle;
         ModelPart head = r.getModel().head, hat = r.getModel().hat;
         float hx = head.xRot, hy = head.yRot, hz = head.zRot, px = head.x, py = head.y, pz = head.z, sc = head.xScale;
         head.xRot = 0; head.yRot = 0; head.zRot = 0; head.x = 0; head.y = 0; head.z = 0;
@@ -57,5 +60,6 @@ final class HeadPreview {
 
         head.xRot = hx; head.yRot = hy; head.zRot = hz; head.x = px; head.y = py; head.z = pz;
         head.xScale = head.yScale = head.zScale = sc;
+        return true;
     }
 }
