@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.8.3-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.8.4-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -57,15 +57,9 @@
 - Chaque vêtement est un objet fabricable (recette d’artisanat) et portable dans 4 emplacements Curios : tête, haut, bas, pieds.
 - PNJ habillables : zombies, villageois zombies, citoyens MineColonies et PNJ de Multimédia and More. Clic droit avec un vêtement pour habiller, accroupi main vide pour retirer.
 
-### 🎨 Qualité des textures
-- Avec La Papeterie - Qualité : vêtements et cheveux de 32x32 à 512x512 selon le niveau choisi, avec matière du tissu (jean, maille, cuir, doudoune, polaire), plis et coutures.
+### 🖼️ Qualité des textures
 
-### 📱 Intégrations
-- Multimédia and More (facultatif) : carte d’identité et boîte mail ; un changement de nom met à jour l’adresse mail (prenom.nom@minemail.fr), les comptes MineChats et MineGram, les messages et la carte d’identité, sans changer les mots de passe.
-- Multimédia and More : une identité révoquée efface le personnage, à recréer tout de suite ou à la prochaine connexion.
-- Fabric : la photo des cartes d'identité et des permis de Multimédia and More montre le personnage.
-- API pour les autres mods : un PNJ peut recevoir une apparence PersoManager et s’éditer avec le même éditeur.
-- ⚠️ Non compatible avec Smooth Player Animations : Forge refuse de lancer le jeu si les deux mods sont installés.
+Les textures livrées dans le mod sont en **64x64**. Pour une autre définition, ajoutez un pack de ressources **La Papeterie** (dépôt [LaPapeterie-Packs](https://github.com/La-Papeterie/LaPapeterie-Packs), section Releases) : **Low 32x32**, **High 128x128**, **Very High 256x256** ou **Ultra 512x512**. Ils couvrent tous les mods La Papeterie ; un seul suffit.
 
 ## 📦 Installation
 
