@@ -50,7 +50,9 @@ public class ClothingItem extends Item implements ICurioItem {
     }
 
     /** Sweats à capuche : Maj + clic droit relève ou baisse la capuche (gardé sur l'objet). */
-    public boolean hoodable() { return id.matches("(sweat|veste_tech|veste_adidos|veste_lezard|veste_volta).*"); }
+    public boolean hoodable() { return hasHood(id); }
+
+    public static boolean hasHood(String id) { return id.matches("(sweat|veste_tech|veste_adidos|veste_lezard|veste_volta).*"); }
 
     /** Casquette rangée (touche) : reste dans son emplacement mais n'est plus dessinée. */
     public static boolean stowed(ItemStack stack) {
@@ -66,7 +68,7 @@ public class ClothingItem extends Item implements ICurioItem {
     public static void toggle(net.minecraft.server.level.ServerPlayer p, ClothingSlot slot, String key) {
         ItemStack worn = Clothes.worn(p, slot);
         if (!(worn.getItem() instanceof ClothingItem ci)) { p.displayClientMessage(Component.literal(slot == ClothingSlot.TOP ? "Aucun haut porté" : "Aucun couvre-chef porté"), true); return; }
-        if (key.equals("Capuche") && !ci.hoodable()) { p.displayClientMessage(Component.literal("Ce haut n'a pas de capuche"), true); return; }
+        if (key.equals("Capuche") && Layers.hoodId(worn).isEmpty()) { p.displayClientMessage(Component.literal("Ce haut n'a pas de capuche"), true); return; }
         if (key.equals("Envers") && !ci.reversible()) { p.displayClientMessage(Component.literal("Ce couvre-chef n'a pas de visière"), true); return; }
         ItemStack s = worn.copy();
         boolean on = !s.getOrCreateTag().getBoolean(key);
@@ -81,7 +83,7 @@ public class ClothingItem extends Item implements ICurioItem {
     }
 
     public static boolean hooded(ItemStack stack) {
-        return stack.getItem() instanceof ClothingItem ci && ci.hoodable() && stack.hasTag() && stack.getTag().getBoolean("Capuche");
+        return !Layers.hoodId(stack).isEmpty() && stack.hasTag() && stack.getTag().getBoolean("Capuche");
     }
 
     /** Casquettes : Maj + clic droit les tourne (visière devant ou derrière) ; l'état est gardé sur l'objet. */

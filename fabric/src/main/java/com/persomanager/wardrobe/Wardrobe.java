@@ -1,9 +1,11 @@
 package com.persomanager.wardrobe;
 
+import com.persomanager.CharacterStore;
 import com.persomanager.Network;
 import com.persomanager.clothing.Clothes;
 import com.persomanager.clothing.ClothingItem;
 import com.persomanager.clothing.ClothingSlot;
+import com.persomanager.clothing.Layers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -62,6 +64,17 @@ public final class Wardrobe {
     public static void giveWorn(ServerPlayer p) {
         for (ClothingSlot s : ClothingSlot.values())
             if (Clothes.worn(p, s).getItem() instanceof ClothingItem ci) give(p, ci.id);
+        for (String id : Layers.of(Clothes.worn(p, ClothingSlot.TOP))) give(p, id);
+    }
+
+    /** Un personnage créé porte toujours un t-shirt ; pull et doudoune se mettent par-dessus. */
+    public static void dress(ServerPlayer p) {
+        if (!CharacterStore.get(p).created) return;
+        ItemStack top = Clothes.worn(p, ClothingSlot.TOP);
+        String[] tops = Layers.of(top);
+        if (!tops[0].isEmpty()) return;
+        give(p, Layers.DEFAULT_BASE);
+        Layers.equip(p, tops);
     }
 
     /** Une seule fois : les vêtements portés, en inventaire et dans le coffre de l'Ender rejoignent la collection. */
@@ -103,7 +116,12 @@ public final class Wardrobe {
         CompoundTag worn = new CompoundTag();
         for (ClothingSlot s : ClothingSlot.values())
             if (Clothes.worn(p, s).getItem() instanceof ClothingItem ci) worn.putString(s.name(), ci.id);
+        String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
+        worn.putString("TOP", tops[0]);
+        worn.putString("MID", tops[1]);
+        worn.putString("OUTER", tops[2]);
         t.put("worn", worn);
+        t.putBoolean("hoodable", !Layers.hoodId(Clothes.worn(p, ClothingSlot.TOP)).isEmpty());
         if (block.slot == null) {
             t.put("outfits", data(p).getCompound("outfits").copy());
         } else {
@@ -131,11 +149,16 @@ public final class Wardrobe {
         switch (type) {
             case "wear" -> {
                 ClothingSlot s = Clothes.SLOT_OF.get(id);
-                if (s != null && owned(p).contains(id)) { Clothes.equip(p, s, Clothes.stack(id)); sound(p, 1f); }
+                if (s != null && owned(p).contains(id)) { wear(p, s, id); sound(p, 1f); }
             }
             case "off" -> {
                 ClothingSlot s = slot(a.getString("slot"));
-                if (s != null) { Clothes.equip(p, s, ItemStack.EMPTY); sound(p, 0.8f); }
+                if (s == ClothingSlot.TOP) {
+                    // le t-shirt ne se retire pas : seulement le pull (1) ou la doudoune (2)
+                    int layer = a.getInt("layer");
+                    String[] tops = Layers.of(Clothes.worn(p, s));
+                    if (layer == 1 || layer == 2) { tops[layer] = ""; Layers.equip(p, tops); sound(p, 0.8f); }
+                } else if (s != null) { Clothes.equip(p, s, ItemStack.EMPTY); sound(p, 0.8f); }
             }
             case "hood" -> ClothingItem.toggle(p, ClothingSlot.TOP, "Capuche");
             case "visor" -> ClothingItem.toggle(p, ClothingSlot.HEAD, "Envers");
@@ -156,6 +179,10 @@ public final class Wardrobe {
                 o.putString("name", name.length() > 24 ? name.substring(0, 24) : name);
                 for (ClothingSlot s : ClothingSlot.values())
                     if (Clothes.worn(p, s).getItem() instanceof ClothingItem ci) o.putString(s.name(), ci.id);
+                String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
+                o.putString("TOP", tops[0]);
+                o.putString("MID", tops[1]);
+                o.putString("OUTER", tops[2]);
                 all.put(k, o);
             }
             case "apply" -> {
@@ -164,12 +191,31 @@ public final class Wardrobe {
                 Set<String> own = owned(p);
                 for (ClothingSlot s : ClothingSlot.values()) {
                     String id = o.getString(s.name());
+                    if (s == ClothingSlot.TOP) { applyTops(p, o, own); continue; }
                     Clothes.equip(p, s, own.contains(id) ? Clothes.stack(id) : ItemStack.EMPTY);
                 }
                 sound(p, 1f);
             }
             default -> all.remove(k);
         }
+    }
+
+    private static void wear(ServerPlayer p, ClothingSlot s, String id) {
+        if (s != ClothingSlot.TOP) { Clothes.equip(p, s, Clothes.stack(id)); return; }
+        String[] tops = Layers.of(Clothes.worn(p, s));
+        tops[Layers.level(id)] = id;
+        Layers.equip(p, tops);
+    }
+
+    /** Tenue enregistrée : une ancienne tenue peut n'avoir qu'un pull ou une doudoune en « haut ». */
+    private static void applyTops(ServerPlayer p, CompoundTag o, Set<String> own) {
+        String[] tops = {"", "", ""};
+        for (String key : new String[]{"TOP", "MID", "OUTER"}) {
+            String id = o.getString(key);
+            if (own.contains(id)) tops[Layers.level(id)] = id;
+        }
+        if (tops[0].isEmpty()) tops[0] = Layers.of(Clothes.worn(p, ClothingSlot.TOP))[0];
+        Layers.equip(p, tops);
     }
 
     private static void dressing(ServerPlayer p, ClothingSlot slot, BlockPos pos, String type, String id, CompoundTag a) {

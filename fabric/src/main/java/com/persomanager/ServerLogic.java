@@ -39,6 +39,7 @@ public final class ServerLogic {
             for (com.persomanager.clothing.ClothingSlot sl : com.persomanager.clothing.ClothingSlot.values())
                 if (!outfit[sl.ordinal()].isEmpty() && com.persomanager.clothing.Clothes.worn(p, sl).isEmpty())
                     com.persomanager.clothing.Clothes.equip(p, sl, com.persomanager.clothing.Clothes.stack(outfit[sl.ordinal()]));
+            com.persomanager.wardrobe.Wardrobe.dress(p);
             com.persomanager.wardrobe.Wardrobe.giveWorn(p);
             createPapers(p, d, pass);
         }

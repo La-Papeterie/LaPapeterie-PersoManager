@@ -32,6 +32,7 @@ public class PersoManager {
         ServerLogic.refresh(p);
         ServerLogic.checkRevoked(p);
         com.persomanager.wardrobe.Wardrobe.migrate(p);
+        com.persomanager.wardrobe.Wardrobe.dress(p);
         if (!CharacterStore.get(p).created) ServerLogic.openEditor(p);
     }
 

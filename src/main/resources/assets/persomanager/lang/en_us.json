@@ -700,5 +700,7 @@
  "gui.persomanager.price": "Price",
  "gui.persomanager.set_price": "Price (€)",
  "gui.persomanager.item_category": "Item: %s",
- "gui.persomanager.block_category": "This room: %s"
+ "gui.persomanager.block_category": "This room: %s",
+ "gui.persomanager.remove_1": "Remove sweater",
+ "gui.persomanager.remove_2": "Remove coat"
 }

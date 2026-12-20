@@ -24,6 +24,7 @@ public class PersoManager implements ModInitializer {
             ServerLogic.refresh(p);
             ServerLogic.checkRevoked(p);
             com.persomanager.wardrobe.Wardrobe.migrate(p);
+            com.persomanager.wardrobe.Wardrobe.dress(p);
             if (!CharacterStore.get(p).created) ServerLogic.openEditor(p);
         });
         ServerPlayerEvents.COPY_FROM.register((old, p, alive) -> ((com.persomanager.PersistentData) p).persomanager$data()

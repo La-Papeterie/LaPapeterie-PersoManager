@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 20/12/2026 - 1.9.1 - Yahiito (Claude) : hauts superposés
+
+- T-shirt (chemise, polo, robe, crop top) toujours porté et non retirable ; pull/sweat/veste de sport par-dessus ; doudoune, parka, manteau, imperméable, blazer, veste jean/cuir/costume au-dessus. Pull et veste retirables à l'armoire. Tenues compatibles (celles de la 1.9.0 aussi).
+- À la connexion, un personnage sans t-shirt reçoit un t-shirt blanc ; le sweat qu'il portait passe par-dessus.
+- Non testé en jeu (compilé Forge et Fabric) : rendu des couches (z-fighting), vue à la 1re personne, capuche sous une doudoune.
+- À faire plus tard : zones (ex. dans sa maison) où l'on pourra retirer le t-shirt, etc.
+
 ## 20/12/2026 - 1.9.0 - Yahiito (Claude) : armoire et dressings
 
 - Nouveaux blocs (2 de haut) : armoire (fabricable) et 4 dressings (admins) ; collection par joueur, 10 tenues, achat via Économie (dépendance facultative, sans elle : gratuit).

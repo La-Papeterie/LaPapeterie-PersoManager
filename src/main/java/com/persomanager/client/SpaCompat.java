@@ -24,13 +24,12 @@ final class SpaCompat {
     private static boolean broken;
     private static Constructor<?> ctor;
     private static boolean[][] slots;
-    private static final HumanoidModel<?>[] MODELS = new HumanoidModel<?>[ClothingSlot.values().length];
+    private static final HumanoidModel<?>[] MODELS = new HumanoidModel<?>[ClothingSlot.values().length + 2];
 
     /** Modèle plié pour ce vêtement, ou null sans SPA (ou si SPA a changé et que la réflexion échoue). */
     @SuppressWarnings("unchecked")
-    static <T extends net.minecraft.world.entity.LivingEntity> HumanoidModel<T> clothing(HumanoidModel<?> parent, ClothingSlot slot, float inflate) {
+    static <T extends net.minecraft.world.entity.LivingEntity> HumanoidModel<T> clothing(HumanoidModel<?> parent, ClothingSlot slot, int i, float inflate) {
         if (broken || !parent.getClass().getName().equals(RIG_PLAYER)) return null;
-        int i = slot.ordinal();
         if (MODELS[i] == null) {
             try {
                 if (ctor == null) {
@@ -40,7 +39,7 @@ final class SpaCompat {
                     for (int k = 0; k < SLOT_FIELD.length; k++) slots[k] = (boolean[]) c.getField(SLOT_FIELD[k]).get(null);
                 }
                 ModelPart root = LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot();
-                MODELS[i] = (HumanoidModel<?>) ctor.newInstance(root, inflate, slots[Math.min(i, slots.length - 1)]);
+                MODELS[i] = (HumanoidModel<?>) ctor.newInstance(root, inflate, slots[slot.ordinal()]);
             } catch (Throwable t) {
                 broken = true;
                 com.mojang.logging.LogUtils.getLogger().warn("Smooth Player Animations : vêtements non pliés ({})", t.toString());

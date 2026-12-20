@@ -700,5 +700,7 @@
  "gui.persomanager.price": "Prix",
  "gui.persomanager.set_price": "Prix (€)",
  "gui.persomanager.item_category": "Article : %s",
- "gui.persomanager.block_category": "Ce dressing : %s"
+ "gui.persomanager.block_category": "Ce dressing : %s",
+ "gui.persomanager.remove_1": "Retirer pull",
+ "gui.persomanager.remove_2": "Retirer veste"
 }

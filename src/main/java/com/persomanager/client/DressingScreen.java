@@ -6,6 +6,7 @@ import com.persomanager.client.Ui.Btn;
 import com.persomanager.client.Ui.Style;
 import com.persomanager.clothing.Clothes;
 import com.persomanager.clothing.ClothingSlot;
+import com.persomanager.clothing.Layers;
 import com.persomanager.wardrobe.Shop;
 import com.persomanager.wardrobe.ShopData;
 import com.persomanager.wardrobe.Wardrobe;
@@ -71,6 +72,12 @@ public class DressingScreen extends Screen {
     }
 
     private String worn(ClothingSlot slot) { return state.getCompound("worn").getString(slot.name()); }
+
+    private String top(int level) { return state.getCompound("worn").getString(level == 0 ? "TOP" : level == 1 ? "MID" : "OUTER"); }
+
+    private boolean isWorn(ClothingSlot slot, String id) {
+        return id.equals(slot == ClothingSlot.TOP ? top(Layers.level(id)) : worn(slot));
+    }
 
     private void send(String type, String id, java.util.function.Consumer<CompoundTag> more) {
         CompoundTag a = new CompoundTag();
@@ -140,14 +147,24 @@ public class DressingScreen extends Screen {
         }
         ClothingSlot slot = ClothingSlot.values()[tab];
         String current = worn(slot);
-        button(8, 42, 70, tr("remove"), Style.GHOST, !current.isEmpty(), null, () -> send("off", "", a -> a.putString("slot", slot.name())));
-        if (slot == ClothingSlot.TOP) button(82, 42, 80, tr("hood"), Style.NORMAL, current.matches("(sweat|veste_tech|veste_adidos|veste_lezard|veste_volta).*"), null, () -> send("hood", ""));
+        int w = Math.min(96, (cw - 4) / 3);
+        if (slot != ClothingSlot.TOP)
+            button(8, 42, 70, tr("remove"), Style.GHOST, !current.isEmpty(), null, () -> send("off", "", a -> a.putString("slot", slot.name())));
+        if (slot == ClothingSlot.TOP) {
+            // le t-shirt reste : on ne retire que ce qui est par-dessus
+            for (int layer = 1; layer < 3; layer++) {
+                int k = layer;
+                button(8 + (layer - 1) * (w + 2), 42, w, tr("remove_" + layer), Style.GHOST, !top(layer).isEmpty(), null,
+                        () -> send("off", "", a -> { a.putString("slot", slot.name()); a.putInt("layer", k); }));
+            }
+            button(8 + 2 * (w + 2), 42, w, tr("hood"), Style.NORMAL, state.getBoolean("hoodable"), null, () -> send("hood", ""));
+        }
         if (slot == ClothingSlot.HEAD) button(82, 42, 80, tr("visor"), Style.NORMAL, current.startsWith("casquette"), null, () -> send("visor", ""));
         gridY = 62;
         Set<String> own = owned();
         List<String> ids = new ArrayList<>(Clothes.BY_SLOT.get(slot));
         ids.removeIf(id -> !own.contains(id));
-        grid(ids, height - 8, id -> id.equals(worn(slot)), id -> false, id -> send("wear", id));
+        grid(ids, height - 8, id -> isWorn(slot, id), id -> false, id -> send("wear", id));
     }
 
     private void outfits() {
@@ -288,7 +305,13 @@ public class DressingScreen extends Screen {
         d = d.copy();
         d.created = false;
         for (ClothingSlot sl : ClothingSlot.values()) d.worn[sl.ordinal()] = worn(sl);
-        if (dressing && !selected.isEmpty()) d.worn[Clothes.SLOT_OF.get(selected).ordinal()] = selected;
+        String[] tops = {top(0), top(1), top(2)};
+        if (dressing && !selected.isEmpty()) {
+            ClothingSlot sl = Clothes.SLOT_OF.get(selected);
+            if (sl == ClothingSlot.TOP) tops[Layers.level(selected)] = selected;
+            else d.worn[sl.ordinal()] = selected;
+        }
+        d.worn[ClothingSlot.TOP.ordinal()] = String.join("+", tops);
         CharacterStore.previewOwner = minecraft.player.getUUID();
         CharacterStore.preview = d;
     }

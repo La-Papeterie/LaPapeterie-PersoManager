@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.9.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.9.1-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -59,6 +59,7 @@
 
 ### 🚪 Armoire et dressings
 - **Armoire** (8 planches autour d’un coffre, ou créatif) : ta collection, la même dans toutes les armoires. Mettre, retirer, capuche, visière, et 10 tenues enregistrées et nommées.
+- **Hauts superposés** : le t-shirt (ou chemise, polo, robe…) reste toujours porté ; un pull ou sweat se met par-dessus, et une doudoune, veste ou manteau par-dessus le pull. Seuls le pull et la veste se retirent.
 - **Dressings** (hauts, bas, chaussures, chapeaux) : boutiques posées et cassées par les admins seulement, avec aperçu du personnage. Un achat va directement dans l’armoire, sans objet.
 - Réglages admin dans le dressing : prix, catégorie (ville, sport, chic, été, hiver) et mise en vente de chaque modèle ; catégorie vendue par ce dressing.
 - Paiement sur le compte [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie). Sans ce mod, les dressings sont gratuits.
