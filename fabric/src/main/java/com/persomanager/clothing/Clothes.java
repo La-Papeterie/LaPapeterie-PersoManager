@@ -137,7 +137,10 @@ public final class Clothes {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("vetements", () -> net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()
             .title(Component.literal("Vêtements"))
             .icon(() -> BY_ID.isEmpty() ? ItemStack.EMPTY : new ItemStack(BY_ID.values().iterator().next().get()))
-            .displayItems((params, out) -> BY_ID.values().forEach(o -> out.accept(o.get())))
+            .displayItems((params, out) -> {
+                com.persomanager.wardrobe.Furniture.ALL.forEach(o -> out.accept(o.get()));
+                BY_ID.values().forEach(o -> out.accept(o.get()));
+            })
             .build());
 
     public static void register() {

@@ -15,12 +15,19 @@ public final class Network {
     public static final ResourceLocation SAVE = new ResourceLocation(PersoManager.MODID, "save");
     public static final ResourceLocation TOGGLE = new ResourceLocation(PersoManager.MODID, "toggle_worn");
 
+    public static final ResourceLocation MENU = new ResourceLocation(PersoManager.MODID, "menu");
+    public static final ResourceLocation ACTION = new ResourceLocation(PersoManager.MODID, "menu_action");
+
     private Network() {}
 
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(SAVE, (server, p, h, buf, rs) -> {
             CharacterData d = CharacterData.read(buf);
             server.execute(() -> ServerLogic.applyFromClient(p, d));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(ACTION, (server, p, h, buf, rs) -> {
+            var a = buf.readNbt();
+            server.execute(() -> com.persomanager.wardrobe.Wardrobe.action(p, a));
         });
         ServerPlayNetworking.registerGlobalReceiver(TOGGLE, (server, p, h, buf, rs) -> {
             int what = buf.readByte();
@@ -39,6 +46,12 @@ public final class Network {
         SyncCharacter m = new SyncCharacter(p.getUUID(), CharacterStore.get(p));
         sendTo(p, m);
         for (ServerPlayer o : PlayerLookup.tracking(p)) if (o != p) sendTo(o, m);
+    }
+
+    public static void sendMenu(ServerPlayer p, net.minecraft.nbt.CompoundTag state) {
+        FriendlyByteBuf b = PacketByteBufs.create();
+        b.writeNbt(state);
+        ServerPlayNetworking.send(p, MENU, b);
     }
 
     // ---- Paquets ----

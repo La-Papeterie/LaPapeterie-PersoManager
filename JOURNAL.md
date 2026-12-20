@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 20/12/2026 - 1.9.0 - Yahiito (Claude) : armoire et dressings
+
+- Nouveaux blocs (2 de haut) : armoire (fabricable) et 4 dressings (admins) ; collection par joueur, 10 tenues, achat via Économie (dépendance facultative, sans elle : gratuit).
+- Changements de comportement : les 651 recettes de vêtements sont supprimées ; vêtements verrouillés hors armoire ; clic droit avec un vêtement = ajout à la collection ; habiller un PNJ est réservé aux admins ; protocole réseau Forge 6.
+- Non testé en jeu (seulement compilé, Forge et Fabric). À vérifier dans « Minecolonie - Test » : porter un vêtement, attendre, se reconnecter puis mourir (il doit rester) ; migration avec vêtements portés et en inventaire ; achat qui débite bien le compte.
+- Points d'attention : la création du personnage (et après /perso reset) offre toujours 4 vêtements au choix ; tools/gen_clothes.py (ancien générateur) recrée les recettes si on le relance ; textures 512 des 5 meubles pas encore faites pour les packs.
+
 ## Reprise du journal (historique récent tiré de git)
 
 - 15/12/2026 - Yahiito : PersoManager 1.8.4 : textures 64x64 seulement, les autres définitions passent par les packs La Papeterie

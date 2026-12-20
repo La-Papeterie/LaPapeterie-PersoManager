@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.8.4-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.9.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -54,8 +54,16 @@
 - Plus de 130 vêtements (hauts, bas, chaussures, couvre-chefs, robes, crop tops…), dont des marques fictives (Le Lézard, Volta, Félin, Comète, Nordik, Rivage, Urbain).
 - Volumes en relief (visières, bords de chapeau, capuches, semelles) ; les hauts suivent la poitrine et couvrent la tête et les jambes de près.
 - Choix dans l’éditeur par catégorie, avec bouton Aléatoire ; main et manche de la tenue visibles à la première personne.
-- Chaque vêtement est un objet fabricable (recette d’artisanat) et portable dans 4 emplacements Curios : tête, haut, bas, pieds.
-- PNJ habillables : zombies, villageois zombies, citoyens MineColonies et PNJ de Multimédia and More. Clic droit avec un vêtement pour habiller, accroupi main vide pour retirer.
+- 4 emplacements : tête, haut, bas, pieds (Curios sur Forge, Trinkets sur Fabric). Les vêtements sont gardés à la mort.
+- PNJ habillables par les admins : zombies, villageois zombies, citoyens MineColonies et PNJ de Multimédia and More. Clic droit avec un vêtement pour habiller, accroupi main vide pour retirer.
+
+### 🚪 Armoire et dressings
+- **Armoire** (8 planches autour d’un coffre, ou créatif) : ta collection, la même dans toutes les armoires. Mettre, retirer, capuche, visière, et 10 tenues enregistrées et nommées.
+- **Dressings** (hauts, bas, chaussures, chapeaux) : boutiques posées et cassées par les admins seulement, avec aperçu du personnage. Un achat va directement dans l’armoire, sans objet.
+- Réglages admin dans le dressing : prix, catégorie (ville, sport, chic, été, hiver) et mise en vente de chaque modèle ; catégorie vendue par ce dressing.
+- Paiement sur le compte [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie). Sans ce mod, les dressings sont gratuits.
+- Hors de l’armoire, un joueur ne peut ni mettre, ni changer, ni retirer un vêtement. Les vêtements ne se fabriquent plus.
+- Un objet vêtement (créatif, don) rejoint la collection avec un clic droit. À la mise à jour, les vêtements portés, en inventaire et dans le coffre de l’Ender sont repris automatiquement.
 
 ### 🖼️ Qualité des textures
 

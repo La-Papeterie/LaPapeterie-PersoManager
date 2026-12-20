@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:block_state_property",
+     "block": "persomanager:dressing_chaussures",
+     "properties": {
+      "half": "lower"
+     }
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "persomanager:dressing_chaussures"
+    }
+   ]
+  }
+ ]
+}

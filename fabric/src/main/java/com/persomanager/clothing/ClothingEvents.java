@@ -23,7 +23,7 @@ public final class ClothingEvents {
         boolean dress = held.getItem() instanceof ClothingItem;
         boolean undress = held.isEmpty() && p.isShiftKeyDown();
         if (!dress && !undress) return InteractionResult.PASS;
-        if (!Clothes.hasSlots(target)) return InteractionResult.PASS;
+        if (!Clothes.hasSlots(target) || !p.hasPermissions(2)) return InteractionResult.PASS; // habiller un PNJ : admins seulement
         if (p.level().isClientSide) return InteractionResult.SUCCESS;
 
         if (dress) {

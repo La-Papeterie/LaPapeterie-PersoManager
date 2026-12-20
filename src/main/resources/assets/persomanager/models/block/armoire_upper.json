@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+  "front": "persomanager:block/armoire_upper",
+  "side": "persomanager:block/armoire_side",
+  "top": "persomanager:block/armoire_top"
+ }
+}

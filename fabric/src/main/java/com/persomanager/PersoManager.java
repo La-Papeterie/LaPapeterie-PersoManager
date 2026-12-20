@@ -15,12 +15,15 @@ public class PersoManager implements ModInitializer {
     @Override
     public void onInitialize() {
         Network.register();
+        com.persomanager.wardrobe.Furniture.BLOCKS.register();
+        com.persomanager.wardrobe.Furniture.ITEMS.register();
         com.persomanager.clothing.Clothes.register();
         CommandRegistrationCallback.EVENT.register((d, ctx, env) -> PersoCommand.register(d));
         ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> {
             ServerPlayer p = h.player;
             ServerLogic.refresh(p);
             ServerLogic.checkRevoked(p);
+            com.persomanager.wardrobe.Wardrobe.migrate(p);
             if (!CharacterStore.get(p).created) ServerLogic.openEditor(p);
         });
         ServerPlayerEvents.COPY_FROM.register((old, p, alive) -> ((com.persomanager.PersistentData) p).persomanager$data()

@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class Network {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PersoManager.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -31,6 +31,10 @@ public final class Network {
                 .encoder(SaveCharacter::encode).decoder(SaveCharacter::decode).consumerMainThread(SaveCharacter::handle).add();
         CHANNEL.messageBuilder(ToggleWorn.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ToggleWorn::encode).decoder(ToggleWorn::decode).consumerMainThread(ToggleWorn::handle).add();
+        CHANNEL.messageBuilder(Menu.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Menu::encode).decoder(Menu::decode).consumerMainThread(Menu::handle).add();
+        CHANNEL.messageBuilder(MenuAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(MenuAction::encode).decoder(MenuAction::decode).consumerMainThread(MenuAction::handle).add();
     }
 
     public static void sendTo(ServerPlayer p, Object msg) { CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), msg); }
@@ -40,7 +44,29 @@ public final class Network {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new SyncCharacter(p.getUUID(), CharacterStore.get(p)));
     }
 
+    public static void sendMenu(ServerPlayer p, net.minecraft.nbt.CompoundTag state) { sendTo(p, new Menu(state)); }
+
     // ---- Paquets ----
+
+    /** État du menu de l'armoire ou d'un dressing. */
+    public record Menu(net.minecraft.nbt.CompoundTag state) {
+        void encode(FriendlyByteBuf b) { b.writeNbt(state); }
+        static Menu decode(FriendlyByteBuf b) { return new Menu(b.readNbt()); }
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.persomanager.client.ClientHandlers.menu(state));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record MenuAction(net.minecraft.nbt.CompoundTag action) {
+        void encode(FriendlyByteBuf b) { b.writeNbt(action); }
+        static MenuAction decode(FriendlyByteBuf b) { return new MenuAction(b.readNbt()); }
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.persomanager.wardrobe.Wardrobe.action(p, action);
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     public record OpenEditor(CharacterData data, boolean firstTime) {
         void encode(FriendlyByteBuf b) { data.write(b); b.writeBoolean(firstTime); }

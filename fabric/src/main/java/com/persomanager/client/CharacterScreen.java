@@ -400,9 +400,9 @@ public class CharacterScreen extends Screen {
             deco.add(g -> Ui.frame(g, cx, yy, cw, contentFrameH, 0xFF101319, Ui.BORDER));
             int x0 = cx;
             cx += 8; cw -= 16; y += 8;
-            text("Tes vêtements se portent dans l'inventaire (onglet Curios) : tête, haut, bas et chaussures.", Ui.TEXT);
+            text("Tes vêtements se changent à l'armoire : tête, haut, bas et chaussures.", Ui.TEXT);
             y += 4;
-            text("Clic droit avec un vêtement pour l'enfiler, ou sur un PNJ (citoyen MineColonies…) pour l'habiller.", Ui.MUTED);
+            text("Les nouveaux s'achètent dans les dressings et t'attendent dans toutes les armoires.", Ui.MUTED);
             y += 8;
             contentFrameH = y - yy;
             cx = x0; cw += 16;

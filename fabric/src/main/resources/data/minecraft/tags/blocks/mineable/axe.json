@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "persomanager:armoire",
+  "persomanager:dressing_hauts",
+  "persomanager:dressing_bas",
+  "persomanager:dressing_chaussures",
+  "persomanager:dressing_chapeaux"
+ ]
+}

@@ -17,6 +17,9 @@ public class PersoManager {
     public PersoManager() {
         Network.register();
         com.persomanager.clothing.Clothes.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        var bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+        com.persomanager.wardrobe.Furniture.BLOCKS.register(bus);
+        com.persomanager.wardrobe.Furniture.ITEMS.register(bus);
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -28,6 +31,7 @@ public class PersoManager {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         ServerLogic.refresh(p);
         ServerLogic.checkRevoked(p);
+        com.persomanager.wardrobe.Wardrobe.migrate(p);
         if (!CharacterStore.get(p).created) ServerLogic.openEditor(p);
     }
 

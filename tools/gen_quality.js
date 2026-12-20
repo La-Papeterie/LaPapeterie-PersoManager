@@ -206,15 +206,9 @@ function addOutfits() {
         const i = cat.findIndex(o => o.id === id);
         if (i >= 0) cat[i] = e; else cat.push(e);
         for (const [, l] of langs) l['item.persomanager.' + id] = name;
-        // portable (emplacement Curios) et fabricable : même recette que le modèle
+        // portable (emplacement Curios) ; les vêtements s'achètent dans les dressings, sans recette
         const t = tags[src.slot] ??= JSON.parse(fs.readFileSync(tagFile(src.slot), 'utf8'));
         if (!t.values.includes('persomanager:' + id)) t.values.push('persomanager:' + id);
-        const rf = path.join(RES, 'data/persomanager/recipes', base + '.json');
-        // sans conflit avec le modèle : le modèle + teinture de la couleur (+ cisailles pour un crop top, poudre lumineuse pour une marque)
-        const ing = [{item: 'persomanager:' + base}, {item: 'minecraft:' + (dyeName || dye(col ? hex(col) : to)) + '_dye'}];
-        if (cropped) ing.push({item: 'minecraft:shears'});
-        if (brand) ing.push({item: 'minecraft:glowstone_dust'});
-        fs.writeFileSync(path.join(RES, 'data/persomanager/recipes', id + '.json'), JSON.stringify({type: 'minecraft:crafting_shapeless', category: 'misc', ingredients: ing, result: {item: 'persomanager:' + id, count: 1}}, null, 2));
     }
     for (const [s, t] of Object.entries(tags)) fs.writeFileSync(tagFile(s), JSON.stringify(t, null, 2));
     fs.writeFileSync(jsonFile, JSON.stringify(cat));

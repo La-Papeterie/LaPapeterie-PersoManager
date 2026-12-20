@@ -14,6 +14,12 @@ public final class ClientHandlers {
         Minecraft.getInstance().setScreen(new CharacterScreen(data, firstTime));
     }
 
+    public static void menu(net.minecraft.nbt.CompoundTag state) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof DressingScreen d) d.update(state);
+        else if (state.getBoolean("open")) mc.setScreen(new DressingScreen(state));
+    }
+
     public static void sync(UUID id, CharacterData data) {
         CharacterStore.putClient(id, data);
         Minecraft mc = Minecraft.getInstance();
