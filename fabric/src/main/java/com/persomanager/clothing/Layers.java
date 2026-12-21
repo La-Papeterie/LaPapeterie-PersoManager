@@ -59,6 +59,15 @@ public final class Layers {
         Clothes.equip(e, ClothingSlot.TOP, s);
     }
 
+    /** Choix {haut, bas} rendu conforme : pièce inconnue ou du mauvais type refusée, défaut là où une pièce est obligatoire (bas ; haut si F). */
+    public static String[] fixUnder(String[] u, String sex) {
+        String[] def = defaultUnder(sex);
+        boolean top = isUnderPiece(u[0], UNDER_TOP), bottom = isUnderPiece(u[1], UNDER_BOTTOM);
+        return new String[]{top ? u[0] : def[0], bottom ? u[1] : def[1]};
+    }
+
+    public static boolean isUnderPiece(String id, int layer) { return Clothes.UNDER.contains(id) && slot(id) == layer; }
+
     /** Sous-vêtement par défaut selon le sexe du personnage : {haut, bas}. */
     public static String[] defaultUnder(String sex) {
         return switch (sex) {

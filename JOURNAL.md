@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 21/12/2026 - 1.10.4 - Yahiito (Claude) : sous-vêtements choisis à la création
+
+- Page « Tenue » de la création : deux catégories de plus, sous-vêtement haut et bas, visibles dans l'aperçu. Bas obligatoire, haut obligatoire pour un personnage féminin. L'ensemble présélectionné suit le sexe et se remet au défaut si le joueur en change.
+- Les pièces choisies sont portées et entrent dans la collection ; aucun défaut ajouté en plus. Le serveur refuse une pièce inconnue ou du mauvais type et met le défaut là où une pièce est obligatoire. Le défaut à la connexion reste pour les personnages déjà créés sans sous-vêtement.
+- Personnage recréé après un reset : la tenue choisie est maintenant vraiment portée ; ce qu'il portait avant rejoint sa collection.
+- Non testé en jeu : page Tenue (6 onglets), aperçu, création complète, recréation après `/perso reset`.
+
 ## 21/12/2026 - 1.10.3 - Yahiito (Claude) : ranger un vêtement dans l'armoire
 
 - Clic droit sur l'armoire avec un vêtement en main (sous-vêtements compris) : il rejoint la collection et l'objet est consommé (sauf en créatif). Déjà possédé : message, objet gardé. Sans vêtement en main, le menu s'ouvre comme avant.

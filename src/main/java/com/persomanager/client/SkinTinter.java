@@ -33,7 +33,7 @@ public final class SkinTinter {
      * sous une pièce plus petite. Sans sous-vêtement porté, ceux du corps restent (jamais de corps nu).
      */
     public static CharacterData bare(net.minecraft.world.entity.player.Player p, CharacterData d) {
-        if (d.base != 1 || com.persomanager.clothing.Layers.of(com.persomanager.clothing.Clothes.worn(p, com.persomanager.clothing.ClothingSlot.TOP))[com.persomanager.clothing.Layers.UNDER_BOTTOM].isEmpty()) return d;
+        if (d.base != 1 || ClothingLayer.tops(p, d)[com.persomanager.clothing.Layers.UNDER_BOTTOM].isEmpty()) return d;
         CharacterData c = d.copy();
         c.base = 2;
         return c;

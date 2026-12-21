@@ -5,6 +5,7 @@ import com.persomanager.CharacterStore;
 import com.persomanager.Network;
 import com.persomanager.clothing.Clothes;
 import com.persomanager.clothing.ClothingSlot;
+import com.persomanager.clothing.Layers;
 import com.persomanager.client.Ui.Btn;
 import com.persomanager.client.Ui.Slider;
 import com.persomanager.client.Ui.Style;
@@ -68,8 +69,10 @@ public class CharacterScreen extends Screen {
     private boolean rotating;
     private Slider red, green, blue;
     private String pass2 = "";
-    /** Catégorie de vêtements ouverte dans la Tenue (null = liste des 4 catégories). */
-    private ClothingSlot open;
+    /** Catégories de la Tenue : les 4 emplacements, puis les sous-vêtements (haut, bas). */
+    private static final String[] OUTFIT_SUBS = {"Tête", "Haut", "Bas", "Pieds", "Sous-haut", "Sous-bas"};
+    /** Catégorie ouverte dans la Tenue (-1 = liste des catégories). */
+    private int open = -1;
     /** Sous-catégorie du Visage, choisie dans la barre du haut. */
     private static final String[] FACE_SUBS = {"Cheveux", "Yeux", "Sourcils", "Nez", "Bouche", "Barbe", "Signes"};
     private int sub;
@@ -88,6 +91,7 @@ public class CharacterScreen extends Screen {
         this.firstTime = firstTime;
         this.npc = null;
         this.onSave = null;
+        if (firstTime) this.data.under = Layers.fixUnder(this.data.under, this.data.sex);
     }
 
     /** Éditeur pour un PNJ d'un autre mod. */
@@ -157,14 +161,14 @@ public class CharacterScreen extends Screen {
             viewTop = top + 46;
         }
         // Sélecteur de catégorie en haut du contenu (Visage : cheveux, yeux… ; Tenue : tête, haut…)
-        String[] subs = page == Page.VISAGE ? FACE_SUBS : page == Page.TENUE && firstTime ? java.util.Arrays.stream(ClothingSlot.values()).map(s -> s.label).toArray(String[]::new) : null;
+        String[] subs = page == Page.VISAGE ? FACE_SUBS : page == Page.TENUE && firstTime ? OUTFIT_SUBS : null;
         if (subs != null) {
             int n = subs.length, gap = 2, bw = (cw + gap) / n - gap, sy = viewTop;
             for (int i = 0; i < n; i++) {
                 int k = i;
                 String label = Ui.fit(font, subs[i], bw - 4);
                 if (page == Page.VISAGE) addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> sub == k, () -> { sub = k; scroll = 0; rebuildWidgets(); }));
-                else addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> open == ClothingSlot.values()[k], () -> { open = ClothingSlot.values()[k]; scroll = 0; rebuildWidgets(); }));
+                else addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> open == k, () -> { open = k; scroll = 0; rebuildWidgets(); }));
             }
             viewTop += 20;
         }
@@ -188,7 +192,7 @@ public class CharacterScreen extends Screen {
         page = p;
         error = "";
         scroll = 0;
-        open = null;
+        open = -1;
         rebuildWidgets();
     }
 
@@ -311,7 +315,10 @@ public class CharacterScreen extends Screen {
             });
             section("Sexe");
             String[] codes = {"M", "F", "X"};
-            chips(new String[]{"Homme", "Femme", "Autre"}, () -> java.util.Arrays.asList(codes).indexOf(data.sex), i -> data.sex = codes[i]);
+            chips(new String[]{"Homme", "Femme", "Autre"}, () -> java.util.Arrays.asList(codes).indexOf(data.sex), i -> {
+                if (!codes[i].equals(data.sex)) data.under = Layers.defaultUnder(codes[i]); // l'ensemble de départ suit le sexe
+                data.sex = codes[i];
+            });
             y += 4;
             if (phone()) {
                 EditBox[] p = fieldPair("Mot de passe mail", "Mot de passe", data.mailPass, 30, s -> data.mailPass = s,
@@ -394,6 +401,22 @@ public class CharacterScreen extends Screen {
         blue = slider("Bleu", 0, 255, data.skinColor & 255, v -> setChannel(0, v), v -> String.valueOf(Math.round(v)));
     }
 
+    /** Pièce choisie dans une catégorie de la Tenue (0 à 3 : vêtements, 4 et 5 : sous-vêtements). */
+    private String piece(int i) { return i < 4 ? data.worn[i] : data.under[i - 4]; }
+
+    private void setPiece(int i, String id) { if (i < 4) data.worn[i] = id; else data.under[i - 4] = id; }
+
+    private static String pieceLabel(int i) { return i < 4 ? ClothingSlot.values()[i].label : i == 4 ? "Sous-vêtement haut" : "Sous-vêtement bas"; }
+
+    /** Choix d'une catégorie ; "Aucun" absent pour une pièce obligatoire (bas pour tous, haut pour un personnage féminin). */
+    private List<String> pieces(int i) {
+        List<String> ids = new ArrayList<>();
+        if (i < 4 || i == 4 && !data.female()) ids.add("");
+        if (i < 4) ids.addAll(Clothes.BY_SLOT.get(ClothingSlot.values()[i]));
+        else for (String id : Clothes.UNDER) if (Layers.slot(id) == Layers.UNDER_TOP + i - 4) ids.add(id);
+        return ids;
+    }
+
     private void pageTenue() {
         if (!firstTime) {
             int yy = y;
@@ -402,44 +425,41 @@ public class CharacterScreen extends Screen {
             cx += 8; cw -= 16; y += 8;
             text("Tes vêtements se changent à l'armoire : tête, haut, bas et chaussures.", Ui.TEXT);
             y += 4;
-            text("Les nouveaux s'achètent dans les dressings et t'attendent dans toutes les armoires.", Ui.MUTED);
+            text("Pour ajouter un vêtement que tu as acheté : clic droit sur une armoire, le vêtement en main.", Ui.MUTED);
             y += 8;
             contentFrameH = y - yy;
             cx = x0; cw += 16;
             return;
         }
-        if (open != null) {
-            ClothingSlot s = open;
-            int i = s.ordinal();
-            add(new Btn(cx, y, 64, 18, "‹ Retour", Style.GHOST, null, () -> { open = null; scroll = 0; rebuildWidgets(); }));
+        if (open >= 0) {
+            int i = open;
+            add(new Btn(cx, y, 64, 18, "‹ Retour", Style.GHOST, null, () -> { open = -1; scroll = 0; rebuildWidgets(); }));
             int yy = y;
-            deco.add(g -> g.drawString(font, Ui.fit(font, s.label + " : " + Clothes.name(data.worn[i]), cw - 72), cx + 72, yy + 5, Ui.ACCENT, false));
+            deco.add(g -> g.drawString(font, Ui.fit(font, pieceLabel(i) + " : " + Clothes.name(piece(i)), cw - 72), cx + 72, yy + 5, Ui.ACCENT, false));
             y += 24;
-            List<String> ids = new ArrayList<>();
-            ids.add("");
-            ids.addAll(Clothes.BY_SLOT.get(s));
+            List<String> ids = pieces(i);
             int t = 26, cols = Math.max(1, (cw + 4) / (t + 4));
             for (int k = 0; k < ids.size(); k++) {
                 String id = ids.get(k);
                 add(new Tile(cx + (k % cols) * (t + 4), y + (k / cols) * (t + 4), t, t, Clothes.stack(id),
-                        id.isEmpty() ? "Aucun" : Clothes.name(id), () -> id.equals(data.worn[i]),
-                        () -> { data.worn[i] = id; open = null; scroll = 0; rebuildWidgets(); }));
+                        id.isEmpty() ? "Aucun" : Clothes.name(id), () -> id.equals(piece(i)),
+                        () -> { setPiece(i, id); open = -1; scroll = 0; rebuildWidgets(); }));
             }
             y += ((ids.size() + cols - 1) / cols) * (t + 4);
             return;
         }
-        for (ClothingSlot s : ClothingSlot.values()) {
+        for (int k = 0; k < OUTFIT_SUBS.length; k++) {
             int ry = y;
-            int i = s.ordinal();
+            int i = k;
             deco.add(g -> {
                 Ui.frame(g, cx, ry, cw, 26, 0xFF101319, Ui.BORDER);
                 g.fill(cx + 3, ry + 3, cx + 23, ry + 23, Ui.CARD);
-                Ui.label(g, Ui.fit(font, s.label.toUpperCase(), cw - 46), cx + 30, ry + 4);
-                String id = data.worn[i];
+                Ui.label(g, Ui.fit(font, pieceLabel(i).toUpperCase(), cw - 46), cx + 30, ry + 4);
+                String id = piece(i);
                 g.drawString(font, Ui.fit(font, Clothes.name(id), cw - 46), cx + 30, ry + 15, id.isEmpty() ? Ui.MUTED : Ui.TEXT, false);
                 g.drawString(font, "›", cx + cw - 12, ry + 9, Ui.ACCENT, false);
             });
-            add(new Tile(cx, ry, cw, 26, Clothes.stack(data.worn[i]), null, () -> false, () -> { open = s; scroll = 0; rebuildWidgets(); }));
+            add(new Tile(cx, ry, cw, 26, Clothes.stack(piece(i)), null, () -> false, () -> { open = i; scroll = 0; rebuildWidgets(); }));
             y += 30;
         }
         y += 4;

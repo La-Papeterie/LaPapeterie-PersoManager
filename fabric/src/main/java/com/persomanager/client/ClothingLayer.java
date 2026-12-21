@@ -253,6 +253,8 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         String s = preview != null && !preview.created ? preview.worn[1] : !(e instanceof Player) && pd != null ? pd.worn[1] : "";
         for (String id : s.split("\\+"))
             if (!id.isEmpty()) out[Layers.slot(id)] = id;
+        if (preview != null && !preview.created) // sous-vêtements choisis à la création
+            for (int i = 0; i < 2; i++) if (!preview.under[i].isEmpty()) out[Layers.UNDER_TOP + i] = preview.under[i];
         return out;
     }
 

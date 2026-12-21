@@ -29,17 +29,23 @@ public final class ServerLogic {
         }
         String[] outfit = d.worn.clone(); // déjà validé par clamp()
         d.worn = new String[]{"", "", "", ""};
+        String[] under = com.persomanager.clothing.Layers.fixUnder(d.under, d.sex);
+        d.under = new String[]{"", ""};
         d.created = true;
         d.editAllowed = false; // l'autorisation est à usage unique
         CharacterStore.save(p, d);
         refresh(p);
         p.sendSystemMessage(Component.literal("Personnage enregistré !").withStyle(ChatFormatting.GREEN));
         if (first) {
-            // Tenue choisie à la création : posée dans les emplacements Curios
+            // Ce qui était déjà porté (personnage réinitialisé) rejoint la collection, puis la tenue choisie est portée telle quelle
+            com.persomanager.wardrobe.Wardrobe.giveWorn(p);
             for (com.persomanager.clothing.ClothingSlot sl : com.persomanager.clothing.ClothingSlot.values())
-                if (!outfit[sl.ordinal()].isEmpty() && com.persomanager.clothing.Clothes.worn(p, sl).isEmpty())
+                if (sl != com.persomanager.clothing.ClothingSlot.TOP)
                     com.persomanager.clothing.Clothes.equip(p, sl, com.persomanager.clothing.Clothes.stack(outfit[sl.ordinal()]));
-            com.persomanager.wardrobe.Wardrobe.dress(p);
+            String[] tops = {"", "", "", under[0], under[1]};
+            String top = outfit[com.persomanager.clothing.ClothingSlot.TOP.ordinal()];
+            if (!top.isEmpty()) tops[com.persomanager.clothing.Layers.slot(top)] = top;
+            com.persomanager.clothing.Layers.equip(p, tops);
             com.persomanager.wardrobe.Wardrobe.giveWorn(p);
             createPapers(p, d, pass);
         }
