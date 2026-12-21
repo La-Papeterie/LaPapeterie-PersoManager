@@ -234,7 +234,7 @@ public final class Wardrobe {
         switch (type) {
             case "buy" -> {
                 int cat = p.level().getBlockState(pos).getValue(ClothesBlock.CATEGORY);
-                if (Clothes.shopSlot(id) != slot || owned(p).contains(id)) return;
+                if (Layers.isUnder(id) || Clothes.shopSlot(id) != slot || owned(p).contains(id)) return;
                 ShopData.Entry e = shop.entry(Shop.family(id));
                 if (!e.sold() || (cat != 0 && e.category() != cat)) return;
                 if (!Money.pay(p, e.price(), "Dressing : " + Clothes.name(id))) {
@@ -246,7 +246,7 @@ public final class Wardrobe {
                 p.level().playSound(null, p.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1f);
             }
             case "admin_item" -> {
-                if (!p.hasPermissions(2) || Clothes.shopSlot(id) != slot) return;
+                if (!p.hasPermissions(2) || Layers.isUnder(id) || Clothes.shopSlot(id) != slot) return;
                 shop.set(Shop.family(id), new ShopData.Entry(Math.max(0, a.getLong("price")),
                         Math.floorMod(a.getInt("category"), Shop.CATEGORIES.length), a.getBoolean("sold")));
             }

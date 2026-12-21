@@ -92,12 +92,8 @@ public final class Clothes {
         return com.persomanager.clothing.Layers.slot(id) == com.persomanager.clothing.Layers.UNDER_BOTTOM ? ClothingSlot.LEGS : SLOT_OF.get(id);
     }
 
-    /** Vêtements d'un dressing. */
-    public static List<String> shopList(ClothingSlot slot) {
-        List<String> l = new ArrayList<>(BY_SLOT.get(slot));
-        for (String id : UNDER) if (shopSlot(id) == slot) l.add(id);
-        return l;
-    }
+    /** Vêtements d'un dressing. Les sous-vêtements n'y sont pas vendus : ils viennent de l'armoire. */
+    public static List<String> shopList(ClothingSlot slot) { return new ArrayList<>(BY_SLOT.get(slot)); }
 
     public static boolean valid(String id, ClothingSlot slot) { return id.isEmpty() || SLOT_OF.get(id) == slot; }
 

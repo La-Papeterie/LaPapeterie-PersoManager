@@ -2,10 +2,15 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 21/12/2026 - 1.10.1 - Yahiito (Claude) : sous-vêtements non vendus
+
+- Les dressings ne vendent plus de sous-vêtements (demande de Yahiito) : ils viennent seulement de l'armoire (défaut donné à la connexion, puis ceux déjà possédés). Le serveur refuse aussi tout achat ou réglage de prix sur un sous-vêtement.
+- Non testé en jeu.
+
 ## 21/12/2026 - 1.10.0 - Yahiito (Claude) : sous-vêtements
 
 - 19 sous-vêtements sobres (64x64) : bas = slip, boxer, caleçon, culotte, shorty ; hauts = soutien-gorge, brassière de sport, maillot de corps. Ils sont la couche de base, sous le t-shirt, le pull et la doudoune ; le t-shirt redevient retirable.
-- Le bas ne se retire jamais, le haut est fixe pour un personnage féminin ; on change de pièce à l'armoire (onglet « Dessous »). Défauts donnés à la connexion : culotte + soutien-gorge blancs (F), boxer gris (M), slip blanc (autre). Vendus aussi dans les dressings hauts/bas (8 € par défaut). Les tenues de la 1.9.x gardent les sous-vêtements portés.
+- Le bas ne se retire jamais, le haut est fixe pour un personnage féminin ; on change de pièce à l'armoire (onglet « Dessous »). Défauts donnés à la connexion : culotte + soutien-gorge blancs (F), boxer gris (M), slip blanc (autre). Les tenues de la 1.9.x gardent les sous-vêtements portés.
 - Non testé en jeu (compilé Forge et Fabric) : rendu des sous-vêtements (dont le soutien-gorge sous un t-shirt sur un perso féminin), sous-vêtements par défaut donnés à la connexion, achat d'un sous-vêtement. Le corps généré garde ses sous-vêtements peints sur la peau : ils peuvent dépasser sous une pièce plus petite.
 - Points d'attention : tools/gen_clothes.py reconstruit le catalogue et perdrait les sous-vêtements : relancer tools/gen_underwear.js après lui. Textures 512 des sous-vêtements et des meubles pas faites pour les packs.
 
