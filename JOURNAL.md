@@ -2,12 +2,18 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 21/12/2026 - 1.10.0 - Yahiito (Claude) : sous-vêtements
+
+- 19 sous-vêtements sobres (64x64) : bas = slip, boxer, caleçon, culotte, shorty ; hauts = soutien-gorge, brassière de sport, maillot de corps. Ils sont la couche de base, sous le t-shirt, le pull et la doudoune ; le t-shirt redevient retirable.
+- Le bas ne se retire jamais, le haut est fixe pour un personnage féminin ; on change de pièce à l'armoire (onglet « Dessous »). Défauts donnés à la connexion : culotte + soutien-gorge blancs (F), boxer gris (M), slip blanc (autre). Vendus aussi dans les dressings hauts/bas (8 € par défaut). Les tenues de la 1.9.x gardent les sous-vêtements portés.
+- Non testé en jeu (compilé Forge et Fabric) : rendu des sous-vêtements (dont le soutien-gorge sous un t-shirt sur un perso féminin), sous-vêtements par défaut donnés à la connexion, achat d'un sous-vêtement. Le corps généré garde ses sous-vêtements peints sur la peau : ils peuvent dépasser sous une pièce plus petite.
+- Points d'attention : tools/gen_clothes.py reconstruit le catalogue et perdrait les sous-vêtements : relancer tools/gen_underwear.js après lui. Textures 512 des sous-vêtements et des meubles pas faites pour les packs.
+
 ## 20/12/2026 - 1.9.1 - Yahiito (Claude) : hauts superposés
 
 - T-shirt (chemise, polo, robe, crop top) toujours porté et non retirable ; pull/sweat/veste de sport par-dessus ; doudoune, parka, manteau, imperméable, blazer, veste jean/cuir/costume au-dessus. Pull et veste retirables à l'armoire. Tenues compatibles (celles de la 1.9.0 aussi).
 - À la connexion, un personnage sans t-shirt reçoit un t-shirt blanc ; le sweat qu'il portait passe par-dessus.
 - Non testé en jeu (compilé Forge et Fabric) : rendu des couches (z-fighting), vue à la 1re personne, capuche sous une doudoune.
-- À faire plus tard : zones (ex. dans sa maison) où l'on pourra retirer le t-shirt, etc.
 
 ## 20/12/2026 - 1.9.0 - Yahiito (Claude) : armoire et dressings
 

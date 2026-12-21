@@ -24,7 +24,7 @@ final class SpaCompat {
     private static boolean broken;
     private static Constructor<?> ctor;
     private static boolean[][] slots;
-    private static final HumanoidModel<?>[] MODELS = new HumanoidModel<?>[ClothingSlot.values().length + 2];
+    private static final HumanoidModel<?>[] MODELS = new HumanoidModel<?>[ClothingSlot.values().length + 3];
 
     /** Modèle plié pour ce vêtement, ou null sans SPA (ou si SPA a changé et que la réflexion échoue). */
     @SuppressWarnings("unchecked")

@@ -38,6 +38,8 @@ public final class Clothes {
     /** Déclinaisons de couleur : modèle dont elles reprennent les calques (_t teinté, _d détails) et couleur RVB. */
     public static final Map<String, String> MODEL = new LinkedHashMap<>();
     public static final Map<String, Integer> TINT = new LinkedHashMap<>();
+    /** Sous-vêtements : pièces à part (couche de base), absentes des listes de vêtements classiques. */
+    public static final List<String> UNDER = new ArrayList<>();
     public static final Map<ClothingSlot, List<String>> BY_SLOT = new EnumMap<>(ClothingSlot.class);
     /** Volumes en plus (visière, bord de chapeau, capuche, semelles…) : boîtes colorées attachées à une partie du corps. */
     public static final Map<String, List<Extra>> EXTRAS = new LinkedHashMap<>();
@@ -58,7 +60,7 @@ public final class Clothes {
                 ClothingSlot slot = ClothingSlot.valueOf(o.get("slot").getAsString());
                 SLOT_OF.put(id, slot);
                 NAME_OF.put(id, o.get("name").getAsString());
-                BY_SLOT.get(slot).add(id);
+                if (o.has("under")) UNDER.add(id); else BY_SLOT.get(slot).add(id);
                 GENDER.put(id, o.has("gender") ? o.get("gender").getAsString() : "");
                 if (o.has("brand")) BRAND.put(id, o.get("brand").getAsString());
                 if (o.has("tint")) { MODEL.put(id, o.get("model").getAsString()); TINT.put(id, Integer.parseInt(o.get("tint").getAsString(), 16)); }
@@ -80,6 +82,18 @@ public final class Clothes {
         float[] f = new float[a.size()];
         for (int i = 0; i < f.length; i++) f[i] = a.get(i).getAsFloat();
         return f;
+    }
+
+    /** Dressing qui vend ce vêtement : les sous-vêtements du bas vont avec les bas. */
+    public static ClothingSlot shopSlot(String id) {
+        return com.persomanager.clothing.Layers.slot(id) == com.persomanager.clothing.Layers.UNDER_BOTTOM ? ClothingSlot.LEGS : SLOT_OF.get(id);
+    }
+
+    /** Vêtements d'un dressing. */
+    public static List<String> shopList(ClothingSlot slot) {
+        List<String> l = new ArrayList<>(BY_SLOT.get(slot));
+        for (String id : UNDER) if (shopSlot(id) == slot) l.add(id);
+        return l;
     }
 
     public static boolean valid(String id, ClothingSlot slot) { return id.isEmpty() || SLOT_OF.get(id) == slot; }

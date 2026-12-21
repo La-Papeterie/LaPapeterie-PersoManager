@@ -20,7 +20,7 @@ public final class ClothingEvents {
             net.minecraft.world.entity.Entity ent, net.minecraft.world.phys.EntityHitResult hit) {
         if (!(ent instanceof LivingEntity target) || target instanceof Player || p.isSpectator()) return InteractionResult.PASS;
         ItemStack held = p.getItemInHand(hand);
-        boolean dress = held.getItem() instanceof ClothingItem;
+        boolean dress = held.getItem() instanceof ClothingItem hi && !Layers.isUnder(hi.id);
         boolean undress = held.isEmpty() && p.isShiftKeyDown();
         if (!dress && !undress) return InteractionResult.PASS;
         if (!Clothes.hasSlots(target) || !p.hasPermissions(2)) return InteractionResult.PASS; // habiller un PNJ : admins seulement

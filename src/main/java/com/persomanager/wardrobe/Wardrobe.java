@@ -67,13 +67,16 @@ public final class Wardrobe {
         for (String id : Layers.of(Clothes.worn(p, ClothingSlot.TOP))) give(p, id);
     }
 
-    /** Un personnage créé porte toujours un t-shirt ; pull et doudoune se mettent par-dessus. */
+    /** Un personnage créé porte toujours des sous-vêtements (le haut pour un perso féminin) ; le reste se met par-dessus. */
     public static void dress(ServerPlayer p) {
         if (!CharacterStore.get(p).created) return;
-        ItemStack top = Clothes.worn(p, ClothingSlot.TOP);
-        String[] tops = Layers.of(top);
-        if (!tops[0].isEmpty()) return;
-        give(p, Layers.DEFAULT_BASE);
+        String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
+        String[] def = Layers.defaultUnder(CharacterStore.get(p).sex);
+        boolean change = false;
+        if (tops[Layers.UNDER_BOTTOM].isEmpty()) { tops[Layers.UNDER_BOTTOM] = def[1]; change = true; }
+        if (tops[Layers.UNDER_TOP].isEmpty() && !def[0].isEmpty()) { tops[Layers.UNDER_TOP] = def[0]; change = true; }
+        if (!change) return;
+        for (String id : tops) if (!id.isEmpty()) give(p, id);
         Layers.equip(p, tops);
     }
 
@@ -117,9 +120,9 @@ public final class Wardrobe {
         for (ClothingSlot s : ClothingSlot.values())
             if (Clothes.worn(p, s).getItem() instanceof ClothingItem ci) worn.putString(s.name(), ci.id);
         String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
-        worn.putString("TOP", tops[0]);
-        worn.putString("MID", tops[1]);
-        worn.putString("OUTER", tops[2]);
+        String[] wk = {"TOP", "MID", "OUTER", "SOUSH", "SOUSB"};
+        for (int i = 0; i < wk.length; i++) worn.putString(wk[i], tops[i]);
+        t.putBoolean("female", CharacterStore.get(p).female());
         t.put("worn", worn);
         t.putBoolean("hoodable", !Layers.hoodId(Clothes.worn(p, ClothingSlot.TOP)).isEmpty());
         if (block.slot == null) {
@@ -142,6 +145,7 @@ public final class Wardrobe {
         String type = a.getString("type"), id = a.getString("id");
         if (block.slot == null) wardrobe(p, type, id, a);
         else dressing(p, block.slot, pos, type, id, a);
+        dress(p);
         send(p, pos, false);
     }
 
@@ -154,10 +158,14 @@ public final class Wardrobe {
             case "off" -> {
                 ClothingSlot s = slot(a.getString("slot"));
                 if (s == ClothingSlot.TOP) {
-                    // le t-shirt ne se retire pas : seulement le pull (1) ou la doudoune (2)
+                    // on retire le haut, le pull ou la veste ; le sous-vêtement du haut seulement pour un perso non féminin ; jamais le bas
                     int layer = a.getInt("layer");
                     String[] tops = Layers.of(Clothes.worn(p, s));
-                    if (layer == 1 || layer == 2) { tops[layer] = ""; Layers.equip(p, tops); sound(p, 0.8f); }
+                    if (layer >= 0 && layer < Layers.UNDER_BOTTOM && (layer != Layers.UNDER_TOP || !CharacterStore.get(p).female())) {
+                        tops[layer] = "";
+                        Layers.equip(p, tops);
+                        sound(p, 0.8f);
+                    }
                 } else if (s != null) { Clothes.equip(p, s, ItemStack.EMPTY); sound(p, 0.8f); }
             }
             case "hood" -> ClothingItem.toggle(p, ClothingSlot.TOP, "Capuche");
@@ -180,9 +188,8 @@ public final class Wardrobe {
                 for (ClothingSlot s : ClothingSlot.values())
                     if (Clothes.worn(p, s).getItem() instanceof ClothingItem ci) o.putString(s.name(), ci.id);
                 String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
-                o.putString("TOP", tops[0]);
-                o.putString("MID", tops[1]);
-                o.putString("OUTER", tops[2]);
+                String[] ok = {"TOP", "MID", "OUTER", "SOUSH", "SOUSB"};
+                for (int i = 0; i < ok.length; i++) o.putString(ok[i], tops[i]);
                 all.put(k, o);
             }
             case "apply" -> {
@@ -203,18 +210,22 @@ public final class Wardrobe {
     private static void wear(ServerPlayer p, ClothingSlot s, String id) {
         if (s != ClothingSlot.TOP) { Clothes.equip(p, s, Clothes.stack(id)); return; }
         String[] tops = Layers.of(Clothes.worn(p, s));
-        tops[Layers.level(id)] = id;
+        tops[Layers.slot(id)] = id;
         Layers.equip(p, tops);
     }
 
     /** Tenue enregistrée : une ancienne tenue peut n'avoir qu'un pull ou une doudoune en « haut ». */
     private static void applyTops(ServerPlayer p, CompoundTag o, Set<String> own) {
-        String[] tops = {"", "", ""};
-        for (String key : new String[]{"TOP", "MID", "OUTER"}) {
+        String[] now = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
+        String[] tops = {"", "", "", now[3], now[4]}; // les sous-vêtements d'une ancienne tenue qui n'en note pas restent
+        boolean unders = o.contains("SOUSB");
+        if (unders) tops[3] = "";
+        for (String key : new String[]{"TOP", "MID", "OUTER", "SOUSH", "SOUSB"}) {
             String id = o.getString(key);
-            if (own.contains(id)) tops[Layers.level(id)] = id;
+            if (own.contains(id)) tops[Layers.slot(id)] = id;
         }
-        if (tops[0].isEmpty()) tops[0] = Layers.of(Clothes.worn(p, ClothingSlot.TOP))[0];
+        if (tops[Layers.UNDER_BOTTOM].isEmpty()) tops[Layers.UNDER_BOTTOM] = now[Layers.UNDER_BOTTOM];
+        if (!o.contains("TOP") && now[0].length() > 0 && tops[0].isEmpty()) tops[0] = now[0];
         Layers.equip(p, tops);
     }
 
@@ -223,7 +234,7 @@ public final class Wardrobe {
         switch (type) {
             case "buy" -> {
                 int cat = p.level().getBlockState(pos).getValue(ClothesBlock.CATEGORY);
-                if (Clothes.SLOT_OF.get(id) != slot || owned(p).contains(id)) return;
+                if (Clothes.shopSlot(id) != slot || owned(p).contains(id)) return;
                 ShopData.Entry e = shop.entry(Shop.family(id));
                 if (!e.sold() || (cat != 0 && e.category() != cat)) return;
                 if (!Money.pay(p, e.price(), "Dressing : " + Clothes.name(id))) {
@@ -235,7 +246,7 @@ public final class Wardrobe {
                 p.level().playSound(null, p.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1f);
             }
             case "admin_item" -> {
-                if (!p.hasPermissions(2) || Clothes.SLOT_OF.get(id) != slot) return;
+                if (!p.hasPermissions(2) || Clothes.shopSlot(id) != slot) return;
                 shop.set(Shop.family(id), new ShopData.Entry(Math.max(0, a.getLong("price")),
                         Math.floorMod(a.getInt("category"), Shop.CATEGORIES.length), a.getBoolean("sold")));
             }

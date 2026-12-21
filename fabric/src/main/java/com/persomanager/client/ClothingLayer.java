@@ -41,7 +41,7 @@ import java.util.Map;
  */
 public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     /** Gonflement par emplacement (HEAD, TOP, LEGS, FEET) : au-dessus de la couche "veste" du skin (0,25), sous l'armure (≥0,5). */
-    private static final float[] INFLATE = {0.62f, 0.36f, 0.28f, 0.32f, 0.43f, 0.49f};
+    private static final float[] INFLATE = {0.62f, 0.36f, 0.28f, 0.32f, 0.43f, 0.49f, 0.12f};
     private static final ResourceLocation FABRIC = new ResourceLocation(PersoManager.MODID, "textures/clothing/_fabric.png");
 
     /** Modèles : un par emplacement, puis le pull (4) et la doudoune (5), un peu plus gonflés que le t-shirt. */
@@ -163,11 +163,14 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
         String[] tops = tops(entity, pd);
         int last = tops[2].isEmpty() ? tops[1].isEmpty() ? 0 : 1 : 2; // les volumes en relief ne sont dessinés qu'au-dessus
-        for (int k = 0; k < 6; k++) {
+        // de l'intérieur vers l'extérieur : sous-vêtements (haut, bas), t-shirt, bas, chaussures, tête, pull, doudoune
+        for (int e : new int[]{7, 8, 1, 2, 3, 0, 4, 5}) {
+            int k = e >= 7 ? 6 : e;
             ClothingSlot slot = slotOf(k);
             int level = k < 4 ? 0 : k - 3;
-            String id = slot == ClothingSlot.TOP ? tops[level] : wornId(entity, pd, slot);
-            float margin = 0.14f + 0.07f * level;
+            boolean under = e >= 7;
+            String id = under ? tops[e - 4] : slot == ClothingSlot.TOP ? tops[level] : wornId(entity, pd, slot);
+            float margin = under ? 0.06f : 0.14f + 0.07f * level;
             if (id == null || id.isEmpty()) continue;
             if (slot == ClothingSlot.HEAD && ClothingItem.stowed(Clothes.worn(entity, slot))) continue; // rangé par la touche
             HumanoidModel<T> rig = SpaCompat.clothing(parent, slot, k, INFLATE[k]);
@@ -177,7 +180,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             m.setAllVisible(false);
             switch (slot) {
                 case HEAD -> m.head.visible = true;
-                case TOP -> { m.body.visible = true; m.leftArm.visible = true; m.rightArm.visible = true; }
+                case TOP -> { m.body.visible = true; m.leftArm.visible = !under; m.rightArm.visible = !under; m.leftLeg.visible = e == 8; m.rightLeg.visible = e == 8; }
                 case LEGS, FEET -> { m.leftLeg.visible = true; m.rightLeg.visible = true; }
             }
             boolean rev = slot == ClothingSlot.HEAD && ClothingItem.reversed(Clothes.worn(entity, slot)); // casquette tournée
@@ -189,12 +192,12 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 VertexConsumer tv = buffers.getBuffer(RenderType.entityTranslucent(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + mdl + "_t" + sfx + ".png")));
                 float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
                 m.renderToBuffer(ps, tv, light, overlay, r, g, b, 1f);
-                if (slot == ClothingSlot.TOP && female && pd.bust > 0.1f) Bust.render(parent.body, pd.bust, margin, ps, tv, light, overlay, r, g, b);
+                if (slot == ClothingSlot.TOP && e != 8 && female && pd.bust > 0.1f) Bust.render(parent.body, pd.bust, margin, ps, tv, light, overlay, r, g, b);
             }
             ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + (mdl != null ? mdl + "_d" : id) + sfx + ".png");
             VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex));
             m.renderToBuffer(ps, vc, light, overlay, 1f, 1f, 1f, 1f);
-            if (slot == ClothingSlot.TOP && female && pd.bust > 0.1f) { // collée à la poitrine (petite marge) : le haut et son logo suivent le relief
+            if (slot == ClothingSlot.TOP && e != 8 && female && pd.bust > 0.1f) { // collée à la poitrine (petite marge) : le haut et son logo suivent le relief
                 Bust.render(parent.body, pd.bust, margin, ps, vc, light, overlay);
             }
 
@@ -211,7 +214,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             List<Clothes.Extra> defs = Clothes.EXTRAS.getOrDefault(id, List.of());
             // pull et doudoune sont plus gonflés qu'un t-shirt : leurs volumes aussi, pour ne pas s'y enfoncer
             List<ModelPart[]> parts = extras(id, level == 0 ? 0f : INFLATE[k] - INFLATE[ClothingSlot.TOP.ordinal()]);
-            if (defs.isEmpty() || (slot == ClothingSlot.TOP && level != last)) continue;
+            if (defs.isEmpty() || under || (slot == ClothingSlot.TOP && level != last)) continue;
             VertexConsumer fv = buffers.getBuffer(RenderType.entityCutoutNoCull(FABRIC));
             for (int i = 0; i < defs.size(); i++) {
                 Clothes.Extra x = defs.get(i);
@@ -246,10 +249,10 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         CharacterData preview = e.getUUID().equals(CharacterStore.previewOwner) ? CharacterStore.preview : null;
         ItemStack stack = Clothes.worn(e, ClothingSlot.TOP);
         if ((preview == null || preview.created) && stack.getItem() instanceof ClothingItem) return Layers.of(stack);
-        String[] out = {"", "", ""};
+        String[] out = {"", "", "", "", ""};
         String s = preview != null && !preview.created ? preview.worn[1] : !(e instanceof Player) && pd != null ? pd.worn[1] : "";
         for (String id : s.split("\\+"))
-            if (!id.isEmpty()) out[Layers.level(id)] = id;
+            if (!id.isEmpty()) out[Layers.slot(id)] = id;
         return out;
     }
 
@@ -258,7 +261,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
     /** Vue à la 1re personne : la manche du haut porté, posée sur le bras déjà dessiné (manche longue jusqu'au poignet, courte en haut). */
     static void renderArm(PoseStack ps, MultiBufferSource buffers, int light, LivingEntity p, CharacterData d, boolean slim, ModelPart skinArm, boolean right) {
         String[] tops = tops(p, d);
-        for (int level = 0; level < 3; level++) {
+        for (int level = 0; level < 3; level++) { // manches : le t-shirt, le pull, la doudoune
             if (!tops[level].isEmpty()) sleeve(ps, buffers, light, tops[level], level == 0 ? 1 : level + 3, slim, skinArm, right);
         }
     }

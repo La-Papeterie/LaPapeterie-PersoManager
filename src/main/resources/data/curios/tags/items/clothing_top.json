@@ -328,6 +328,25 @@
     "persomanager:veste_volta_bleu",
     "persomanager:veste_volta_violet",
     "persomanager:veste_volta_fuchsia",
-    "persomanager:veste_volta_rose"
+    "persomanager:veste_volta_rose",
+    "persomanager:slip_blanc",
+    "persomanager:slip_noir",
+    "persomanager:boxer_gris",
+    "persomanager:boxer_noir",
+    "persomanager:boxer_bleu",
+    "persomanager:boxer_carreaux",
+    "persomanager:calecon_blanc",
+    "persomanager:culotte_blanche",
+    "persomanager:culotte_noire",
+    "persomanager:culotte_rose",
+    "persomanager:shorty_noir",
+    "persomanager:shorty_blanc",
+    "persomanager:soutien_gorge_blanc",
+    "persomanager:soutien_gorge_noir",
+    "persomanager:soutien_gorge_rose",
+    "persomanager:brassiere_sport_noire",
+    "persomanager:brassiere_sport_grise",
+    "persomanager:maillot_corps_blanc",
+    "persomanager:maillot_corps_noir"
   ]
 }

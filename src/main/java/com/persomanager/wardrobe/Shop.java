@@ -2,6 +2,7 @@ package com.persomanager.wardrobe;
 
 import com.persomanager.clothing.Clothes;
 import com.persomanager.clothing.ClothingSlot;
+import com.persomanager.clothing.Layers;
 
 /** Catalogue des dressings, commun au client et au serveur : familles (modèle + couleurs), catégories, prix par défaut. */
 public final class Shop {
@@ -15,6 +16,7 @@ public final class Shop {
 
     /** Prix en centimes. */
     public static long defaultPrice(String family) {
+        if (Layers.isUnder(family)) return 800;
         ClothingSlot s = Clothes.SLOT_OF.get(family);
         long euros = s == ClothingSlot.HEAD ? 15 : s == ClothingSlot.TOP ? 35 : s == ClothingSlot.LEGS ? 30 : 40;
         return euros * (Clothes.BRAND.containsKey(family) ? 200 : 100);

@@ -31,7 +31,7 @@ public final class ClothingEvents {
         if (!(e.getTarget() instanceof LivingEntity target) || target instanceof Player) return;
         Player p = e.getEntity();
         ItemStack held = e.getItemStack();
-        boolean dress = held.getItem() instanceof ClothingItem;
+        boolean dress = held.getItem() instanceof ClothingItem hi && !Layers.isUnder(hi.id);
         boolean undress = held.isEmpty() && p.isShiftKeyDown();
         if (!dress && !undress) return;
         if (!hasSlots(target) || !p.hasPermissions(2)) return; // habiller un PNJ : admins seulement

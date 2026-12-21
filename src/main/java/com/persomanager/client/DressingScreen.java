@@ -38,6 +38,7 @@ public class DressingScreen extends Screen {
     private final boolean dressing;
     /** Onglet de l'armoire : 0..3 = emplacement, 4 = tenues. */
     private int tab = ClothingSlot.TOP.ordinal();
+    private static final int TAB_OUTFITS = 4, TAB_UNDER = 5;
     /** Filtre de catégorie d'un dressing « tout ». */
     private int filter;
     private String selected = "";
@@ -73,10 +74,10 @@ public class DressingScreen extends Screen {
 
     private String worn(ClothingSlot slot) { return state.getCompound("worn").getString(slot.name()); }
 
-    private String top(int level) { return state.getCompound("worn").getString(level == 0 ? "TOP" : level == 1 ? "MID" : "OUTER"); }
+    private String top(int level) { return state.getCompound("worn").getString(new String[]{"TOP", "MID", "OUTER", "SOUSH", "SOUSB"}[level]); }
 
     private boolean isWorn(ClothingSlot slot, String id) {
-        return id.equals(slot == ClothingSlot.TOP ? top(Layers.level(id)) : worn(slot));
+        return id.equals(slot == ClothingSlot.TOP ? top(Layers.slot(id)) : worn(slot));
     }
 
     private void send(String type, String id, java.util.function.Consumer<CompoundTag> more) {
@@ -137,27 +138,38 @@ public class DressingScreen extends Screen {
     // ---- Armoire ----
 
     private void wardrobe() {
-        String[] labels = new String[5];
+        String[] labels = new String[6];
         for (ClothingSlot sl : ClothingSlot.values()) labels[sl.ordinal()] = s("slot." + sl.name().toLowerCase());
-        labels[4] = s("outfits");
+        labels[TAB_OUTFITS] = s("outfits");
+        labels[TAB_UNDER] = s("under");
         tabs(22, labels, tab, k -> tab = k);
-        if (tab == 4) {
+        if (tab == TAB_OUTFITS) {
             outfits();
+            return;
+        }
+        if (tab == TAB_UNDER) {
+            // on change de sous-vêtement, on ne l'enlève pas (sauf le haut d'un perso non féminin)
+            button(8, 42, 90, tr("remove_3"), Style.GHOST, !top(Layers.UNDER_TOP).isEmpty() && !state.getBoolean("female"), null,
+                    () -> send("off", "", a -> { a.putString("slot", ClothingSlot.TOP.name()); a.putInt("layer", Layers.UNDER_TOP); }));
+            gridY = 62;
+            Set<String> have = owned();
+            List<String> pieces = new ArrayList<>(Clothes.UNDER);
+            pieces.removeIf(id -> !have.contains(id));
+            grid(pieces, height - 8, id -> id.equals(top(Layers.slot(id))), id -> false, id -> send("wear", id));
             return;
         }
         ClothingSlot slot = ClothingSlot.values()[tab];
         String current = worn(slot);
-        int w = Math.min(96, (cw - 4) / 3);
+        int w = Math.min(70, (cw - 6) / 4);
         if (slot != ClothingSlot.TOP)
             button(8, 42, 70, tr("remove"), Style.GHOST, !current.isEmpty(), null, () -> send("off", "", a -> a.putString("slot", slot.name())));
         if (slot == ClothingSlot.TOP) {
-            // le t-shirt reste : on ne retire que ce qui est par-dessus
-            for (int layer = 1; layer < 3; layer++) {
+                        for (int layer = 0; layer < 3; layer++) {
                 int k = layer;
-                button(8 + (layer - 1) * (w + 2), 42, w, tr("remove_" + layer), Style.GHOST, !top(layer).isEmpty(), null,
+                button(8 + layer * (w + 2), 42, w, tr("remove_" + layer), Style.GHOST, !top(layer).isEmpty(), null,
                         () -> send("off", "", a -> { a.putString("slot", slot.name()); a.putInt("layer", k); }));
             }
-            button(8 + 2 * (w + 2), 42, w, tr("hood"), Style.NORMAL, state.getBoolean("hoodable"), null, () -> send("hood", ""));
+            button(8 + 3 * (w + 2), 42, w, tr("hood"), Style.NORMAL, state.getBoolean("hoodable"), null, () -> send("hood", ""));
         }
         if (slot == ClothingSlot.HEAD) button(82, 42, 80, tr("visor"), Style.NORMAL, current.startsWith("casquette"), null, () -> send("visor", ""));
         gridY = 62;
@@ -215,7 +227,7 @@ public class DressingScreen extends Screen {
         int cat = blockCat != 0 ? blockCat : filter;
 
         List<String> families = new ArrayList<>();
-        for (String id : Clothes.BY_SLOT.get(slot)) {
+        for (String id : Clothes.shopList(slot)) {
             if (!Shop.family(id).equals(id)) continue;
             ShopData.Entry e = ShopData.entry(saved, id);
             // l'admin qui règle le dressing voit aussi les articles retirés de la vente
@@ -228,7 +240,7 @@ public class DressingScreen extends Screen {
         String family = selected.isEmpty() ? "" : Shop.family(selected);
 
         List<String> colors = new ArrayList<>();
-        for (String id : Clothes.BY_SLOT.get(slot)) if (Shop.family(id).equals(family)) colors.add(id);
+        for (String id : Clothes.shopList(slot)) if (Shop.family(id).equals(family)) colors.add(id);
         int cols = Math.max(1, (cw + 2) / 20), colorRows = (colors.size() + cols - 1) / cols;
         int foot = 24 + colorRows * 20 + (admin ? 18 : 0) + (editing ? 36 : 0);
         int footY = height - 6 - foot;
@@ -305,10 +317,10 @@ public class DressingScreen extends Screen {
         d = d.copy();
         d.created = false;
         for (ClothingSlot sl : ClothingSlot.values()) d.worn[sl.ordinal()] = worn(sl);
-        String[] tops = {top(0), top(1), top(2)};
+        String[] tops = {top(0), top(1), top(2), top(3), top(4)};
         if (dressing && !selected.isEmpty()) {
             ClothingSlot sl = Clothes.SLOT_OF.get(selected);
-            if (sl == ClothingSlot.TOP) tops[Layers.level(selected)] = selected;
+            if (sl == ClothingSlot.TOP) tops[Layers.slot(selected)] = selected;
             else d.worn[sl.ordinal()] = selected;
         }
         d.worn[ClothingSlot.TOP.ordinal()] = String.join("+", tops);
