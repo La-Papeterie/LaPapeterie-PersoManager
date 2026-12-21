@@ -28,6 +28,17 @@ public final class SkinTinter {
 
     private SkinTinter() {}
 
+    /**
+     * Quand le joueur porte de vrais sous-vêtements, on ne peint plus ceux du corps généré : ils dépasseraient
+     * sous une pièce plus petite. Sans sous-vêtement porté, ceux du corps restent (jamais de corps nu).
+     */
+    public static CharacterData bare(net.minecraft.world.entity.player.Player p, CharacterData d) {
+        if (d.base != 1 || com.persomanager.clothing.Layers.of(com.persomanager.clothing.Clothes.worn(p, com.persomanager.clothing.ClothingSlot.TOP))[com.persomanager.clothing.Layers.UNDER_BOTTOM].isEmpty()) return d;
+        CharacterData c = d.copy();
+        c.base = 2;
+        return c;
+    }
+
     /** @return la texture générée, ou null si le skin d'origine n'est pas encore lisible. */
     public static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim) {
         String key = (d.headMode == 0 ? skin.toString() : "") + "|" + d.looksKey() + "|" + slim;

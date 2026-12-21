@@ -52,7 +52,7 @@ public final class ClientEvents {
 
         MultiBufferSource buffers = e.getMultiBufferSource();
         ResourceLocation skin = p.getSkinTextureLocation();
-        ResourceLocation tinted = SkinTinter.get(p.getUUID(), skin, d, slim);
+        ResourceLocation tinted = SkinTinter.get(p.getUUID(), skin, SkinTinter.bare(p, d), slim);
         if (tinted != null) {
             buffers = new TintedBuffers(buffers, Map.of(
                     model.renderType(skin), model.renderType(tinted),
@@ -107,7 +107,7 @@ public final class ClientEvents {
         if (d == null || !d.hasVisualChanges()) return;
         boolean slim = d.female();
         if (!(Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(slim ? "slim" : "default") instanceof PlayerRenderer renderer)) return;
-        ResourceLocation tinted = SkinTinter.get(p.getUUID(), p.getSkinTextureLocation(), d, slim);
+        ResourceLocation tinted = SkinTinter.get(p.getUUID(), p.getSkinTextureLocation(), SkinTinter.bare(p, d), slim);
         if (tinted == null) return;
         e.setCanceled(true);
         PlayerModel<AbstractClientPlayer> model = renderer.getModel();

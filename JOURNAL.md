@@ -2,6 +2,12 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 21/12/2026 - 1.10.2 - Yahiito (Claude) : corps sans sous-vêtements peints
+
+- Quand le joueur porte de vrais sous-vêtements, le corps généré n'a plus les siens peints sur la peau (ils dépassaient sous une pièce plus petite). Sans sous-vêtement porté, ceux du corps restent.
+- Les dressings ne vendent rien en sous-vêtements (1.10.1). Les anciennes releases sont supprimées, tags gardés.
+- Non testé en jeu : rendu du corps avec et sans sous-vêtement porté.
+
 ## 21/12/2026 - 1.10.1 - Yahiito (Claude) : sous-vêtements non vendus
 
 - Les dressings ne vendent plus de sous-vêtements (demande de Yahiito) : ils viennent seulement de l'armoire (défaut donné à la connexion, puis ceux déjà possédés). Le serveur refuse aussi tout achat ou réglage de prix sur un sous-vêtement.
