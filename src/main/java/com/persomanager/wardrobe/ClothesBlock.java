@@ -80,6 +80,9 @@ public class ClothesBlock extends HorizontalDirectionalBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // armoire : un vêtement en main est rangé dans la collection (même effet que le clic droit dans le vide)
+        if (slot == null && player.getItemInHand(hand).getItem() instanceof com.persomanager.clothing.ClothingItem item)
+            return item.use(level, player, hand).getResult();
         if (player instanceof ServerPlayer p)
             Wardrobe.open(p, state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos);
         return InteractionResult.sidedSuccess(level.isClientSide);

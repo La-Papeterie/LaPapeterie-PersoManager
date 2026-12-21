@@ -2,10 +2,16 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 21/12/2026 - 1.10.3 - Yahiito (Claude) : ranger un vêtement dans l'armoire
+
+- Clic droit sur l'armoire avec un vêtement en main (sous-vêtements compris) : il rejoint la collection et l'objet est consommé (sauf en créatif). Déjà possédé : message, objet gardé. Sans vêtement en main, le menu s'ouvre comme avant.
+- La vente des objets sous-vêtements est gérée par Yahiito, hors du mod ; les dressings n'en vendent toujours pas.
+- Non testé en jeu.
+
 ## 21/12/2026 - 1.10.2 - Yahiito (Claude) : corps sans sous-vêtements peints
 
 - Quand le joueur porte de vrais sous-vêtements, le corps généré n'a plus les siens peints sur la peau (ils dépassaient sous une pièce plus petite). Sans sous-vêtement porté, ceux du corps restent.
-- Les dressings ne vendent rien en sous-vêtements (1.10.1). Les anciennes releases sont supprimées, tags gardés.
+- Les dressings ne vendent rien en sous-vêtements (1.10.1).
 - Non testé en jeu : rendu du corps avec et sans sous-vêtement porté.
 
 ## 21/12/2026 - 1.10.1 - Yahiito (Claude) : sous-vêtements non vendus
