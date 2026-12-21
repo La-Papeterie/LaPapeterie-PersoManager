@@ -2,6 +2,11 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+## 21/12/2026 - documentation - Yahiito (Claude) : livré dans Quality of Life
+
+- Sur Fabric, PersoManager 1.10.4 est maintenant inclus dans La Papeterie - Quality of Life 1.0.0 (https://github.com/La-Papeterie/LaPapeterie-QualityOfLife), avec Multimédia, Économie, Véhicules et Temps. Ne pas installer les deux jars ensemble. La version Forge reste séparée. README mis à jour, code inchangé.
+- Point d'attention : l'identifiant du mod, l'espace de noms et les noms de sauvegarde ne doivent pas changer, sinon les données des joueurs sont perdues.
+
 ## 21/12/2026 - 1.10.4 - Yahiito (Claude) : sous-vêtements choisis à la création
 
 - Page « Tenue » de la création : deux catégories de plus, sous-vêtement haut et bas, visibles dans l'aperçu. Bas obligatoire, haut obligatoire pour un personnage féminin. L'ensemble présélectionné suit le sexe et se remet au défaut si le joueur en change.

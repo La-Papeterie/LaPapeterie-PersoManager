@@ -12,6 +12,10 @@
 
 </div>
 
+> [!IMPORTANT]
+> **Sur Fabric**, PersoManager est livré dans [La Papeterie - Quality of Life](https://github.com/La-Papeterie/LaPapeterie-QualityOfLife), un seul jar qui réunit cinq mods de la suite. Installez ce jar-là et retirez le jar PersoManager séparé : il ne faut pas mettre les deux ensemble. Les personnages, vêtements et réglages sont conservés.
+> **Sur Forge**, PersoManager reste un mod séparé, à télécharger ici.
+
 ---
 
 ## Sommaire
